@@ -1,8 +1,8 @@
-// Service worker gerado por _publicacao-web (pacote_web.ps1) para Ventilação HVAC v0.4.0.
+// Service worker gerado por _publicacao-web (pacote_web.ps1) para Ventilação HVAC v0.6.0.
 // Não editar: muda pelo modelo em _publicacao-web\codigo\modelos\sw.js e pelo build.
 // Estratégia: rede primeiro, com prazo de 4000 ms; sem rede (ou rede lenta), a cópia guardada.
 // Assim, com internet o app abre sempre na versão publicada; sem internet, abre a última que foi aberta.
-var CACHE = 'ventilacao@0.4.0';   // '@' separa: a limpeza abaixo não alcança o cache de outra página do site
+var CACHE = 'ventilacao@0.6.0';   // '@' separa: a limpeza abaixo não alcança o cache de outra página do site
 var ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest',
   'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-512-mascara.png', 'icones/icone-180.png'];
 var IGNORAR = [];   // subpastas que têm service worker próprio (outras páginas do mesmo site)

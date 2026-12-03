@@ -705,7 +705,7 @@ window.HVAC = window.HVAC || {};
 window.HVAC = window.HVAC || {};
 (function (H) {
   'use strict';
-  H.versao = '0.5.0';
+  H.versao = '0.6.0';
   H.dados = H.dados || {};
   H.util = H.util || {};
   H.motor = H.motor || {};
@@ -861,6 +861,20 @@ window.HVAC = window.HVAC || {};
       { "estilo": "ilhaDupla", "classe": "severo", "m3h_m": "4464", "pagina": "24" },
       { "estilo": "ilhaDupla", "classe": "solido", "m3h_m": "6136", "pagina": "24" }
     ],
+    coifaAshrae: [
+      { "estilo": "parede", "classe": "leve", "min_ls_m": "230", "max_ls_m": "310", "pagina": "34.14" },
+      { "estilo": "parede", "classe": "moderado", "min_ls_m": "310", "max_ls_m": "465", "pagina": "34.14" },
+      { "estilo": "parede", "classe": "severo", "min_ls_m": "310", "max_ls_m": "620", "pagina": "34.14" },
+      { "estilo": "parede", "classe": "solido", "min_ls_m": "540", "max_ls_m": "", "pagina": "34.14" },
+      { "estilo": "ilha", "classe": "leve", "min_ls_m": "390", "max_ls_m": "465", "pagina": "34.14" },
+      { "estilo": "ilha", "classe": "moderado", "min_ls_m": "465", "max_ls_m": "620", "pagina": "34.14" },
+      { "estilo": "ilha", "classe": "severo", "min_ls_m": "465", "max_ls_m": "930", "pagina": "34.14" },
+      { "estilo": "ilha", "classe": "solido", "min_ls_m": "850", "max_ls_m": "", "pagina": "34.14" },
+      { "estilo": "ilhaDupla", "classe": "leve", "min_ls_m": "230", "max_ls_m": "310", "pagina": "34.14" },
+      { "estilo": "ilhaDupla", "classe": "moderado", "min_ls_m": "310", "max_ls_m": "465", "pagina": "34.14" },
+      { "estilo": "ilhaDupla", "classe": "severo", "min_ls_m": "390", "max_ls_m": "620", "pagina": "34.14" },
+      { "estilo": "ilhaDupla", "classe": "solido", "min_ls_m": "775", "max_ls_m": "", "pagina": "34.14" }
+    ],
     anexoA: [
       { "id": "A1-recepcao-da-emergencia-sala-de-espera", "tabela": "A.1", "ambiente": "Recepção da emergência / Sala de espera", "grupo": "", "tipo": "AO", "relacao": "negativa", "ren_h_ae": "12", "mov_h": "12", "exaustao_total": "sim", "pagina": "29", "nome_original": "Recepção da emergência / Sala de espera" },
       { "id": "A1-sala-de-triagem-medica-e-ou-de-enfermage", "tabela": "A.1", "ambiente": "Sala de triagem médica e/ou de enfermagem", "grupo": "", "tipo": "AO", "relacao": "negativa", "ren_h_ae": "12", "mov_h": "12", "exaustao_total": "sim", "pagina": "29", "nome_original": "Sala de triagem médica e/ou de enfermagem" },
@@ -981,6 +995,10 @@ window.HVAC = window.HVAC || {};
   // NBR 14518, Tab. 2: vazão por metro linear de coifa (m³/h por m), por estilo e classe do efluente
   var coifa = {};
   B.coifa.forEach(function (x) { (coifa[x.estilo] = coifa[x.estilo] || {})[x.classe] = { m3hm: n(x.m3h_m), pagina: x.pagina }; });
+  // ASHRAE Applications 2019, cap. 34, Tab. 5: faixa típica de coifa listada (L/(s·m)), por estilo e classe (só conferência;
+  // ilha dupla por lado; máximo null = "a partir de")
+  var coifaAshrae = {};
+  B.coifaAshrae.forEach(function (x) { (coifaAshrae[x.estilo] = coifaAshrae[x.estilo] || {})[x.classe] = { min: n(x.min_ls_m), max: n(x.max_ls_m), pagina: x.pagina }; });
   // NBR 7256, Anexo A: relação de pressão, ar exterior (ren/h), movimentação (mov/h), exaustão total
   var anexoA = B.anexoA.map(function (x) {
     return { id: x.id, tabela: x.tabela, nome: x.ambiente, grupo: x.grupo, tipo: x.tipo, relacao: x.relacao, renH: n(x.ren_h_ae), movH: n(x.mov_h),
@@ -995,7 +1013,7 @@ window.HVAC = window.HVAC || {};
   H.dados.t = {
     tab2: tab2, tab2Por: indice(tab2, 'id'),
     tab1: tab1, tab1Por: indice(tab1, 'id'),
-    coifa: coifa,
+    coifa: coifa, coifaAshrae: coifaAshrae,
     anexoA: anexoA, anexoAPor: indice(anexoA, 'id'),
     divisas: divisas, divisasPor: indice(divisas, 'id')
   };
@@ -1025,6 +1043,7 @@ window.HVAC = window.HVAC || {};
     coifaMetroLinear: 'NBR 14518, p. 24',
     coifaAltura: 'NBR 14518, p. 26',
     classeEfluente: 'NBR 14518, p. 36',
+    coifaAshrae: 'ASHRAE Applications 2019, p. 34.14', // cap. 34, Tab. 5: coifa listada (só conferência)
     vao: 'NBR 14518, p. 45',
     cozinhaPressao: 'NBR 14518, p. 46',
     aii170: 'NBR 7256, p. 11',
@@ -1032,7 +1051,8 @@ window.HVAC = window.HVAC || {};
     antecamaraA3: 'NBR 7256, p. 33',                // Tab. A.3, nota c: antecâmara positiva em relação à sala e ao corredor
     antecamaraPE: 'NBR 7256, p. 8',                 // 6.2.1 b: antecâmara bolha positiva em relação ao corredor e ao quarto
     cirurgiaBolha: 'NBR 7256, p. 59',
-    tolerancia: 'NBR 7256, p. 26',
+    tolerancia: 'NBR 7256, p. 26; ASHRAE Applications 2019, p. 39.2',   // 12.2.1 (±10 %); cap. 39: ±10 % terminais e ramais
+    toleranciaAshrae: 'ASHRAE Applications 2019, p. 39.2',              // ar crítico: tolerância de um lado só
     tic: 'NBR 17207, p. 14',
     hospitais: 'ASHRAE Hospitais, p. 153'
   };
@@ -1080,22 +1100,39 @@ window.HVAC = window.HVAC || {};
   // Nota "e" da Tab. A.5 (salas de espera e raio X): exaustão total com pacientes de risco de transmissão por aerossóis
   function temNotaAerossois(l) { return !!l && l.tabela === 'A.5' && /(^|[\s,])e(\s*,|\s*$)/.test(l.nomeOriginal || ''); }
 
-  // Coifa (NBR 14518): Método I pela velocidade de face ou Método II pela vazão por metro linear
+  // Coifa (NBR 14518): Método I pela velocidade de face ou Método II pela vazão por metro linear. A classe do efluente vale nos
+  // dois métodos (v0.6.0): no II escolhe a linha da Tab. 2; nos dois escolhe a faixa ASHRAE de conferência.
   function coifa(c) {
     var L = c.L || 0, b = c.b || 0, h = ou(c.h, C.COIFA_H_MAX), parede = c.estilo === 'parede';
-    var v1 = ou(c.v1, parede ? C.COIFA_V1_PAREDE : C.COIFA_V1_ILHA);
-    var r = { estilo: c.estilo, metodo: c.metodo, L: L, b: b, h: h, v1: v1, v2: C.COIFA_V2, hPadrao: vazio(c.h), v1Padrao: vazio(c.v1) };
+    var v1 = ou(c.v1, parede ? C.COIFA_V1_PAREDE : C.COIFA_V1_ILHA), cl = ou(c.classe, 'moderado');
+    var r = { estilo: c.estilo, metodo: c.metodo, L: L, b: b, h: h, v1: v1, v2: C.COIFA_V2, hPadrao: vazio(c.h), v1Padrao: vazio(c.v1),
+              classe: cl, classePadrao: vazio(c.classe) };
     if (c.metodo === 'II') {
-      var cl = ou(c.classe, 'moderado'), t = (T().coifa[c.estilo] || {})[cl];
-      r.classe = cl; r.classePadrao = vazio(c.classe); r.m3hm = t ? t.m3hm : 0; r.q = r.m3hm * L;
-      return r;
+      var t = (T().coifa[c.estilo] || {})[cl];
+      r.m3hm = t ? t.m3hm : 0; r.q = r.m3hm * L;
+    } else {
+      r.A1 = L * b;
+      r.P = parede ? 2 * b + L : 2 * (L + b);
+      r.A2 = r.P * h;
+      r.q1 = v1 * r.A1 * 3600; r.q2 = C.COIFA_V2 * r.A2 * 3600;
+      r.q = Math.max(r.q1, r.q2);
     }
-    r.A1 = L * b;
-    r.P = parede ? 2 * b + L : 2 * (L + b);
-    r.A2 = r.P * h;
-    r.q1 = v1 * r.A1 * 3600; r.q2 = C.COIFA_V2 * r.A2 * 3600;
-    r.q = Math.max(r.q1, r.q2);
+    r.ash = coifaAshrae(c.estilo, cl, L, r.q);
     return r;
+  }
+  /* Conferência da coifa pela ASHRAE Applications 2019, cap. 34, Tab. 5 (coifa listada; só conferência, não muda a vazão):
+     faixa (L/(s·m)) × lados × comprimento × 3,6 → m³/h. Ilha dupla: a tabela dá o valor por lado, e L é o comprimento da coifa
+     (o mesmo da NBR): 2 lados. Prova (revisor, 02/12): na Tab. 3 da NBR 14518 (coifa certificada, PDF 33) a ilha dupla é
+     2 × "por lado" da ASHRAE × 3,6 (2.232 a 3.348 = 2 × (310–465) × 3,6), e parede e ilha simples são ASHRAE × 3,6.
+     Máximo null = "a partir de". Sem conferência com L ≤ 0 ou vazão ≤ 0. Comparação com folga relativa de 1e-9: a Tab. 2 da NBR cai
+     exatamente no máximo em vários casos (ex.: parede moderado, L 1,14 m), e o ponto flutuante daria "acima". */
+  var FOLGA_POS = 1e-9;
+  function coifaAshrae(estilo, classe, L, q) {
+    var fx = ((T().coifaAshrae || {})[estilo] || {})[classe];
+    if (!fx || !(L > 0) || !(q > 0)) return null;
+    var k = estilo === 'ilhaDupla' ? 2 : 1, qMin = k * fx.min * L * 3.6, qMax = fx.max === null ? null : k * fx.max * L * 3.6;
+    return { min: fx.min, max: fx.max, lados: k, L: L, qMin: qMin, qMax: qMax, pagina: fx.pagina,
+             posicao: q < qMin * (1 - FOLGA_POS) ? 'abaixo' : qMax !== null && q > qMax * (1 + FOLGA_POS) ? 'acima' : 'dentro' };
   }
 
   /* Vazões pela norma de um ambiente: { V, grupo, exaTab, qef, coifa, sd (saúde), I (vazão independente), Dsem (dependente sem alvo),
@@ -1421,7 +1458,7 @@ window.HVAC = window.HVAC || {};
     if (a.grupo === 'saude' && X.alvo && X.s !== 0 && r.situacao !== 'atende') add('A1', { dpRes: X.s * r.dpRes, dp: X.dp, fonte: X.fonteDp || V.paginaSaude(l) });
     if (a.grupo === 'cozinha' && X.alvo && X.s !== 0 && r.situacao !== 'atende') add('A2', { dpRes: r.dpRes, dp: X.dp, fonte: F.cozinhaPressao });
     // A3 (P8): vazão de diferença menor que a tolerância de balanceamento das duas vazões
-    if (X.alvo && X.s !== 0 && Math.abs(r.dQ) < R.tol / 100 * (r.ins + r.exa)) add('A3', { tol: R.tol });
+    if (X.alvo && X.s !== 0 && Math.abs(r.dQ) < R.tol / 100 * (r.ins + r.exa)) add('A3', { tol: R.tol, saude: a.grupo === 'saude' });
     // A4 (P5): cozinha com exaustão total abaixo de 3,5 L/(s·m²)
     if (a.grupo === 'cozinha' && (a.area || 0) > 0 && r.exa < N.exaMin - 1e-9) add('A4', { ls: r.exa / 3.6 / a.area, fonte: F.cozinhaMin });
     // A5 (P11): AII positivo em relação ao ambiente de referência
@@ -2644,7 +2681,9 @@ window.HVAC = window.HVAC || {};
     switch (av.cod) {
       case 'A1': return 'Pressão resultante de ' + fp(d.dpRes) + ' Pa, abaixo dos ' + f.num(d.dp, 1) + ' Pa exigidos (' + d.fonte + '). Aumente a vazão de diferença ou reduza as frestas.';
       case 'A2': return 'Pressão da cozinha de ' + fp(d.dpRes) + ' Pa; a norma pede no mínimo ' + f.num(d.dp, 1) + ' Pa negativos em relação aos ambientes vizinhos (' + d.fonte + '). Aumente a exaustão ou reduza as frestas.';
-      case 'A3': return 'Vazão de diferença menor que a tolerância de balanceamento (±' + f.num(d.tol, 0) + ' % no insuflamento e na exaustão): o ajuste em campo pode inverter a pressão. Confira.';
+      // v0.6.0 (T5 e T6 aprovados em 02/12): 2ª fonte (ASHRAE cap. 39) e, só na saúde, a tolerância de um lado só do ar crítico
+      case 'A3': return 'Vazão de diferença menor que a tolerância de balanceamento (±' + f.num(d.tol, 0) + ' % no insuflamento e na exaustão; ' + F.tolerancia + '): o ajuste em campo pode inverter a pressão. Confira.' +
+        (d.saude ? ' Em área crítica, especifique a tolerância de um lado só: ambiente positivo, insuflamento 0 a +10 % e exaustão 0 a −10 %; negativo, o inverso (' + F.toleranciaAshrae + ').' : '');
       case 'A4': return 'Exaustão total de ' + f.num(d.ls, 1) + ' L/(s·m²), abaixo dos 3,5 L/(s·m²) da ' + d.fonte + '. Confira.';
       case 'A5': return 'Quarto de isolamento positivo em relação ao ambiente de referência (' + (r ? r.refNome : 'corredor') + '), como nas Fig. C.9 a C.12 (NBR 7256, p. 55 a 58). Confira se é a solução pretendida.';
       case 'A6': return 'Área de frestas do ambiente de ' + f.num(d.area, 3) + ' m², abaixo do mínimo usual de 0,05 m² de um quarto de paciente (' + F.hospitais + '). A vazão de diferença pode não bastar. Confira.';
@@ -2708,6 +2747,19 @@ window.HVAC = window.HVAC || {};
       { passo: 'Área lateral (A2)', formula: 'P × altura sobre o equipamento', valores: f.num(c.P, 2) + ' × ' + f.num(c.h, 2), resultado: f.num(c.A2, 3) + ' m²', fonte: F.coifaAltura },
       { passo: 'Vazão pela velocidade lateral (q2)', formula: '0,25 m/s × A2 × ' + kS(E), valores: '0,25 × ' + f.num(c.A2, 3) + ' × ' + kS(E), resultado: fqu(E, c.q2), fonte: fo },
       { passo: 'Exaustão da coifa', formula: 'maior entre q1 e q2', valores: fq(E, c.q1) + ' e ' + fq(E, c.q2), resultado: fqu(E, c.q), fonte: fo }
+    ];
+  }
+  /* Faixa ASHRAE da coifa listada (v0.6.0, T1 e T2 aprovados em 02/12): só conferência, a vazão continua a da NBR 14518 */
+  var SERVICO = { leve: 'leve', moderado: 'médio', severo: 'pesado', solido: 'extra pesado' };
+  function faixaAshTxt(E, x) { return x.qMax === null ? 'a partir de ' + fq(E, x.qMin) : fq(E, x.qMin) + ' a ' + fq(E, x.qMax); }
+  function pAshCoifa(E, a, r) {
+    var c = r.N.coifa, x = c && c.ash;
+    if (!x) return [];
+    var fx = x.max === null ? 'a partir de ' + f.num(x.min, 0) : f.num(x.min, 0) + ' a ' + f.num(x.max, 0);
+    return [
+      { passo: 'Faixa ASHRAE, coifa listada, serviço ' + SERVICO[c.classe], formula: (x.lados === 2 ? '2 × faixa por lado' : 'faixa da Tab. 5') + ' × comprimento' + x36(E),
+        valores: (x.lados === 2 ? '2 × ' : '') + fx + ' L/(s·m) × ' + f.num(x.L, 2) + ' m' + x36(E), resultado: faixaAshTxt(E, x) + ' ' + un(E), fonte: F.coifaAshrae },
+      { passo: 'Coifa pela NBR 14518 × faixa ASHRAE', formula: '', valores: fqu(E, c.q), resultado: x.posicao + ' da faixa', fonte: F.coifaAshrae }
     ];
   }
   function pExaMinCozinha(E, a, r) {
@@ -2788,7 +2840,7 @@ window.HVAC = window.HVAC || {};
               resultado: r.vVao === null || r.vVao === undefined ? '—' : fp(r.vVao) + ' m/s', fonte: F.vao }];
   }
 
-  var TITULOS = { rho: 'Densidade do ar', exaTab: 'Exaustão mínima da Tab. 2', qef: 'Ar exterior para as pessoas', coifa: 'Exaustão da coifa', exaMin: 'Exaustão mínima da cozinha',
+  var TITULOS = { rho: 'Densidade do ar', exaTab: 'Exaustão mínima da Tab. 2', qef: 'Ar exterior para as pessoas', coifa: 'Exaustão da coifa', ashCoifa: 'Faixa ASHRAE, coifa listada (conferência)', exaMin: 'Exaustão mínima da cozinha',
                   ae: 'Vazões da NBR 7256', ins: 'Insuflamento', exa: 'Exaustão', dq: 'Vazão de diferença', p: 'Pressão resultante', div: 'Área de vazamento', vao: 'Velocidade no vão' };
   /* Passos de uma conta do ambiente i; chave sem o índice. Devolve { titulo, valor, lista } ou null. */
   function passos(base, E, R, i, k) {
@@ -2799,6 +2851,7 @@ window.HVAC = window.HVAC || {};
       case 'exaTab': return { titulo: TITULOS.exaTab, valor: r.N.semTaxa ? '—' : fqu(E, r.N.exaTab), lista: pExaTab(E, a, r) };
       case 'qef': return { titulo: TITULOS.qef, valor: fqu(E, r.N.qef), lista: pQef(E, a, r) };
       case 'coifa': return r.N.coifa ? { titulo: TITULOS.coifa, valor: fqu(E, r.N.coifa.q), lista: pCoifa(E, a, r) } : null;
+      case 'ashCoifa': return r.N.coifa && r.N.coifa.ash ? { titulo: TITULOS.ashCoifa, valor: faixaAshTxt(E, r.N.coifa.ash) + ' ' + un(E), lista: pAshCoifa(E, a, r) } : null;
       case 'exaMin': return { titulo: TITULOS.exaMin, valor: fqu(E, r.N.exaMin), lista: pExaMinCozinha(E, a, r) };
       case 'ae': return r.N.sd && r.N.sd.linha ? { titulo: TITULOS.ae, valor: fqu(E, r.N.sd.semMov ? r.N.sd.exaMin : r.N.sd.insMin), lista: pSaude(E, a, r) } : null;
       case 'ins': return { titulo: TITULOS.ins, valor: fqu(E, r.ins), lista: pAdotadas(E, a, r) };
@@ -2821,7 +2874,7 @@ window.HVAC = window.HVAC || {};
   H.ui.vent = {
     emLs: emLs, un: un, casasQ: casasQ, qv: qv, fq: fq, fqu: fqu, fp: fp, sinalP: sinalP, usoTxt: usoTxt,
     GRUPOS: GRUPOS, SIT: SIT, REL: REL, ESTILOS: ESTILOS, CLASSES: CLASSES, nomeGrupo: nomeGrupo, nomeTipo: nomeTipo, nomeClasse: nomeClasse,
-    rotDep: rotDep, exigidaTxt: exigidaTxt, textoAviso: textoAviso, textoErro: textoErro, passos: passos, conta: conta
+    rotDep: rotDep, exigidaTxt: exigidaTxt, faixaAshTxt: faixaAshTxt, textoAviso: textoAviso, textoErro: textoErro, passos: passos, conta: conta
   };
 })(window.HVAC);
 
@@ -2994,7 +3047,7 @@ window.HVAC = window.HVAC || {};
       s += '</div><h3 style="margin:4px 0 8px">Coifa</h3><div class="grade">' +
         C.segmentado({ rotulo: 'Tipo de coifa', caminho: cc + 'estilo', valor: a.coifa.estilo, opcoes: W.ESTILOS }) +
         C.segmentado({ rotulo: 'Método de cálculo', caminho: cc + 'metodo', valor: a.coifa.metodo, opcoes: [{ v: 'I', t: 'Método I, velocidade de face' }, { v: 'II', t: 'Método II, vazão por metro linear' }] });
-      if (a.coifa.metodo === 'II') s += selPadrao({ id: 'a-classe', caminho: cc + 'classe', rotulo: 'Classe do efluente', valor: a.coifa.classe, textoPadrao: 'moderado (CONFERIR)', opcoes: W.CLASSES,
+      s += selPadrao({ id: 'a-classe', caminho: cc + 'classe', rotulo: 'Classe do efluente', valor: a.coifa.classe, textoPadrao: 'moderado (CONFERIR)', opcoes: W.CLASSES,
                                                      fonte: F.classeEfluente, seloTexto: 'Tab. 5' });
       s += C.campo({ id: 'a-cL', caminho: cc + 'L', rotulo: 'Comprimento da coifa', valor: a.coifa.L, unidade: 'm' });
       if (a.coifa.metodo !== 'II') {
@@ -3004,7 +3057,8 @@ window.HVAC = window.HVAC || {};
           C.campo({ id: 'a-ch', caminho: cc + 'h', rotulo: 'Altura da coifa sobre o equipamento', valor: cf.h, unidade: 'm', casas: 2, padrao: K.COIFA_H_MAX, alterado: !vazio(a.coifa.h),
                    seloPadrao: 'CONFERIR', fonte: F.coifaAltura + ' (máximo da 7.4.1)' });
       }
-      s += C.calculado({ rotulo: 'Exaustão da coifa', chave: 'coifa:' + i, valor: W.fq(E, cf.q), unidade: un }) + '</div>' +
+      s += C.calculado({ rotulo: 'Exaustão da coifa', chave: 'coifa:' + i, valor: W.fq(E, cf.q), unidade: un }) +
+        (cf.ash ? C.calculado({ rotulo: 'Faixa ASHRAE, coifa listada (conferência)', chave: 'ashCoifa:' + i, valor: W.faixaAshTxt(E, cf.ash), unidade: un }) : '') + '</div>' +
         '<h3 style="margin:14px 0 8px">Ambiente</h3><div class="grade">' +
         campoQ(E, { id: 'a-exaG', caminho: c + 'exaGeral', rotulo: 'Exaustão geral do ambiente', valor: N.exaGeral, padrao: 0, alterado: !vazio(a.exaGeral), seloPadrao: 'padrão', fonte: 'padrão: sem exaustão geral' }) +
         campoDep(E, a, r, i) +
@@ -3146,6 +3200,12 @@ window.HVAC = window.HVAC || {};
     var coifa = ['parede', 'ilha', 'ilhaDupla'].map(function (e) {
       return [esc(W.ESTILOS.filter(function (o) { return o.v === e; })[0].t)].concat(['leve', 'moderado', 'severo', 'solido'].map(function (c) { return n((t.coifa[e] || {})[c] ? t.coifa[e][c].m3hm : null, 0); }));
     });
+    var coifaAsh = ['parede', 'ilha', 'ilhaDupla'].map(function (e) {
+      return [esc(W.ESTILOS.filter(function (o) { return o.v === e; })[0].t) + (e === 'ilhaDupla' ? ' (por lado)' : '')].concat(['leve', 'moderado', 'severo', 'solido'].map(function (c) {
+        var x = (t.coifaAshrae[e] || {})[c];
+        return !x ? '—' : x.max === null ? 'a partir de ' + n(x.min, 0) : n(x.min, 0) + ' a ' + n(x.max, 0);
+      }));
+    });
     return C.cabeca('Referências', 'Referências', 'Tabelas de dados usadas pelo app, com a fonte em cada linha.') +
       '<div class="cartao"><h2>NBR 16401-3, Tab. 2: exaustão mínima</h2>' +
         tab([['Ambiente'], ['Por área (L/(s·m²))', 1], ['Por peça, contínua (L/s)', 1], ['Por peça, intermitente (L/s)', 1], ['Notas'], ['Fonte']],
@@ -3155,6 +3215,10 @@ window.HVAC = window.HVAC || {};
             t.tab1.map(function (x) { return [esc(x.nome), n(x.fa, 2), n(x.fp, 1), 'NBR 16401-3, p. ' + esc(x.pagina)]; })) + '</div>' +
       '<div class="cartao"><h2>NBR 14518, Tab. 2: vazão por metro linear de coifa (m³/h por m)</h2>' +
         tab([['Tipo de coifa'], ['Leve', 1], ['Moderado', 1], ['Severo', 1], ['Combustível sólido', 1]], coifa) + '<p class="nota-tab">' + F.coifaMetroLinear + '.</p></div>' +
+      // v0.6.0 (T3 aprovado em 02/12): faixa ASHRAE da coifa listada, só conferência
+      '<div class="cartao"><h2>ASHRAE Applications 2019, Tab. 5 (cap. 34): exaustão típica de coifa listada (L/(s·m))</h2>' +
+        tab([['Tipo de coifa'], ['Leve', 1], ['Moderado', 1], ['Severo', 1], ['Combustível sólido', 1]], coifaAsh) +
+        '<p class="nota-tab">' + F.coifaAshrae + '. Só conferência: a vazão da coifa é a da NBR 14518.</p></div>' +
       '<div class="cartao"><h2>NBR 7256, Anexo A: parâmetros por ambiente</h2>' +
         tab([['Tabela'], ['Ambiente'], ['Relação de pressão'], ['Ar exterior (ren/h)', 1], ['Movimentação (mov/h)', 1], ['Exaustão total'], ['Fonte']],
             t.anexoA.map(function (x) { return ['A.' + esc(x.tabela.replace(/^A\./, '')), esc(x.nome), esc(x.relacao === 'nr' ? 'não requerida' : x.relacao), n(x.renH, 0), n(x.movH, 0), x.exaustaoTotal ? 'sim' : 'não', 'NBR 7256, p. ' + esc(x.pagina)]; })) + '</div>' +
@@ -3189,7 +3253,7 @@ window.HVAC = window.HVAC || {};
       r.avisos.forEach(function (av) { if (av.cod !== 'A7' && av.cod !== 'A9') add('aviso', a.nome, W.textoAviso(av, E, r)); });
       r.avisos.forEach(function (av) { if (av.cod === 'A7' || av.cod === 'A9') add('conferir', a.nome, W.textoAviso(av, E, r)); });
       if (a.grupo === 'cozinha' && c.metodo !== 'II' && vazio(c.h)) add('conferir', a.nome, 'Altura da coifa sobre o equipamento: padrão de 1,20 m em uso, o máximo da 7.4.1 (' + F.coifaAltura + ').');
-      if (a.grupo === 'cozinha' && c.metodo === 'II' && vazio(c.classe)) add('conferir', a.nome, 'Classe do efluente: padrão "moderado" em uso (' + F.classeEfluente + ').');
+      if (a.grupo === 'cozinha' && vazio(c.classe)) add('conferir', a.nome, 'Classe do efluente: padrão "moderado" em uso (' + F.classeEfluente + ').');
       if (r.divisas.some(function (d) { return d.declarado && d.area.entrada === 'parede'; })) add('conferir', a.nome, 'Vazamento de paredes e divisórias pela taxa padrão de 0,79×10⁻⁴ m² por m² (' + F.paredes + ').');
     });
     if (R.amb.some(function (r) { return r.divisas.some(function (d) { return d.area.entrada === 'porta'; }); })) add('conferir', 'Projeto', 'Área de vazamento das portas = 1,06 × área geométrica das frestas, lida na Fig. 14 (' + F.portas + ').');
@@ -3247,7 +3311,7 @@ window.HVAC = window.HVAC || {};
       var r = R.amb[i], L = [];
       function junta(base) { var x = W.passos(base, E, R, i); if (x) L = L.concat(x.lista); }
       if (a.grupo === 'geral') { junta('exaTab'); junta('qef'); }
-      if (a.grupo === 'cozinha') { junta('coifa'); junta('exaMin'); }
+      if (a.grupo === 'cozinha') { junta('coifa'); junta('ashCoifa'); junta('exaMin'); }
       if (a.grupo === 'saude') junta('ae');
       junta('ins');
       return '<h3>' + esc(a.nome) + ' (' + esc(W.nomeTipo(a)) + ')</h3>' + (L.length ? C.tabPassos(L) : '');
